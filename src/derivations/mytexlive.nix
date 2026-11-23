@@ -44,6 +44,7 @@ texliveSmall.withPackages (
       circuitikz
       bodeplot
       caption
+      esint
       ;
   in
   [
@@ -82,6 +83,7 @@ texliveSmall.withPackages (
     circuitikz
     bodeplot
     caption
+    esint
     myconfig
   ]
 )
