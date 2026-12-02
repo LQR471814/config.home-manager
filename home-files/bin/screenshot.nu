@@ -6,7 +6,7 @@ def "take screenshot" [] {
     (date now | format date '%Y%m%d_%Hh%Mm%Ss_shot.png')
   ] | path join
 
-  wayfreeze --after-freeze-cmd $"grim -g \"$\(slurp\)\" \"($dst)\"; killall wayfreeze"
+  wayfreeze --hide-cursor --after-freeze-cmd $"grim -g \"$\(slurp\)\" \"($dst)\"; killall wayfreeze"
   | complete
 
   open $dst | wl-copy
