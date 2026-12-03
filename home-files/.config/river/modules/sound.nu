@@ -5,6 +5,9 @@ export def format []: nothing -> string {
   if $muted { return 🔇 }
 
   let vol_text = $text | parse "{_} {vol}" | get --optional 0.vol
+  if $vol_text == null {
+    return ""
+  }
   let volume = (($vol_text | into float) * 100) | math floor
 
   if $muted {

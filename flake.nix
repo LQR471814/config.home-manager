@@ -2,10 +2,10 @@
   description = "Home manager configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -101,6 +101,14 @@
         config = {
           cudaSupport = builtins.pathExists /etc/nixos/DESKTOP;
           allowUnfree = true;
+          permittedInsecurePackages = [
+            # TODO: temporary fix while
+            # https://github.com/NixOS/nixpkgs/pull/572466 is still pending
+            #
+            # home-manager only sees permittedInsecurePackages here, see:
+            # https://github.com/nix-community/home-manager/issues/4664
+            "firefox-esr-140-bin-unwrapped-140.17.0esr"
+          ];
         };
       };
     in
