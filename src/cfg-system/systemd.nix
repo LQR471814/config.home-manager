@@ -115,7 +115,7 @@
           Service = {
             Type = "simple";
             ExecStart = "${lib.getExe' pkgs.paisa "paisa"} serve";
-            WorkingDirectory = "${HOME}/Documents";
+            WorkingDirectory = "${HOME}/Applications/Paisa/";
             Restart = "always";
           };
           Install.WantedBy = [ "graphical-session.target" ];
