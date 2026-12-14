@@ -1,4 +1,12 @@
-{ pkgs, ... }:
+{
+  USER,
+  HOME,
+  pkgs,
+  ...
+}:
+let
+  paths = import ../paths.nix { inherit USER HOME; };
+in
 {
   gtk = {
     enable = true;
@@ -7,15 +15,17 @@
       package = pkgs.papirus-icon-theme;
     };
     font.name = "IBM Plex Sans";
-    gtk3.bookmarks = [
-      "file:///home/lqr471814/Downloads"
-      "file:///home/lqr471814/Documents"
-      "file:///home/lqr471814/Documents/School"
-      "file:///home/lqr471814/Documents/Knowledge%20Base"
-      "file:///home/lqr471814/Documents/Recruiting"
-      "file:///home/lqr471814/Music"
-      "file:///home/lqr471814/files"
-      "file:///home/lqr471814/Applications"
+    gtk3.bookmarks = map (x: "file://${x}") [
+      paths.home.downloads
+      paths.home.documents
+      paths.home.applications
+      paths.home.school
+      paths.home.notes
+      paths.home.music
+      paths.home.code
+      "${paths.usb} USB"
+      "${paths.virt_shared} Samba"
+      "${paths.home.trash}/info Trash"
     ];
   };
 }

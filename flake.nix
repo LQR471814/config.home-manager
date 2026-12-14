@@ -122,6 +122,7 @@
         let
           HOSTNAME = builtins.readFile /etc/hostname;
           HOME = builtins.getEnv "HOME";
+          USER = builtins.getEnv "USER";
           IS_DESKTOP = builtins.match ".*desktop.*" HOSTNAME != null;
           IS_LAPTOP = builtins.match ".*laptop.*" HOSTNAME != null;
           SYSTEM_BIN = "/run/current-system/sw/bin";
@@ -148,6 +149,7 @@
               pkgs
               HOSTNAME
               HOME
+              USER
               IS_DESKTOP
               IS_LAPTOP
               SYSTEM_BIN
