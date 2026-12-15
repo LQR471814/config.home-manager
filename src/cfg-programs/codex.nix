@@ -25,7 +25,7 @@
         let
           notify = msg: {
             type = "command";
-            command = "${pkgs.libnotify}/bin/notify-send 'Codex' '${msg}' >/dev/null";
+            command = "${pkgs.libnotify}/bin/notify-send -t 3000 'Codex' '${msg}' >/dev/null";
             async = true;
           };
         in
