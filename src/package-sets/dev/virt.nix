@@ -7,12 +7,14 @@ let
     kubectl
     kind
     k9s
+    bubblewrap
     ;
 in
 [
   kubectl
   kind
   k9s
+  bubblewrap
 
   # lazydocker
   # wineWowPackages.stable
