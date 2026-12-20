@@ -143,4 +143,8 @@ riverctl rule-add -title "Unlock Database - KeePassXC" float
 # Tell systemd & dbus about WAYLAND_DISPLAY and the river compositor
 export XDG_CURRENT_DESKTOP=river
 systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XCURSOR_SIZE XDG_CURRENT_DESKTOP
+
+# make WAYLAND_DISPLAY and XDG_CURRENT_DESKTOP available for systemd services
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+
 systemd-notify --ready
