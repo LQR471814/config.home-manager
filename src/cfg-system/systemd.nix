@@ -8,12 +8,16 @@
 {
   systemd.user =
     let
-      in-river-session = {
+      after-river-started = {
         Unit = {
           # when river-session.target started, this must be started (or running)
           # (unlike bind, it does not start river-session.target if it is not started)
           Requisite = [ "river-session.target" ];
-          After = [ "river-session.target" ];
+          Requires = [ "river.service" ];
+          After = [
+            "river-session.target"
+            "river.service"
+          ];
           # When river-sesion.target is stopped or restarted, this service is
           # also stopped/restarted
           PartOf = [ "river-session.target" ];
@@ -80,7 +84,7 @@
             Slice = "session.slice";
             ExecStart = "${SYSTEM_BIN}/river";
             Restart = "on-failure";
-            RestartSec = 2;
+            RestartSec = 0;
             UnsetEnvironment = [
               "WAYLAND_DISPLAY"
               "DISPLAY"
@@ -96,18 +100,19 @@
           };
         };
 
-        mako = in-river-session // {
+        mako = after-river-started // {
           Unit = {
             Description = "Mako notification daemon.";
           };
           Service = {
             Type = "simple";
             ExecStart = "${lib.getExe' pkgs.mako "mako"}";
-            Restart = "always";
+            Restart = "on-failure";
+            RestartSec = 0;
           };
         };
 
-        sandbar = in-river-session // {
+        sandbar = after-river-started // {
           Unit = {
             Description = "Bar for river compositor.";
           };
@@ -115,7 +120,8 @@
             Type = "simple";
             ExecStart = "${lib.getExe' pkgs.nushell "nu"} ${HOME}/.config/river/bar.nu";
             WorkingDirectory = "${HOME}/.config/river";
-            Restart = "always";
+            Restart = "on-failure";
+            RestartSec = 0;
           };
         };
 
@@ -127,7 +133,8 @@
             Type = "simple";
             ExecStart = "${lib.getExe' pkgs.paisa "paisa"} serve";
             WorkingDirectory = "${HOME}/Applications/Paisa/";
-            Restart = "always";
+            Restart = "on-failure";
+            RestartSec = 0;
           };
           Install.WantedBy = [ "graphical-session.target" ];
         };
@@ -140,6 +147,8 @@
             Type = "oneshot";
             ExecStart = "${lib.getExe' pkgs.activitywatch "aw-sync"} sync";
             WorkingDirectory = HOME;
+            Restart = "on-failure";
+            RestartSec = 0;
           };
           Install = {
             WantedBy = [ "default.target" ];
