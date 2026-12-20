@@ -10,6 +10,7 @@ let
     localsend
     legcord
     filezilla
+    kdePackages
     ;
 in
 [
@@ -21,4 +22,5 @@ in
   localsend
   legcord
   filezilla
+  kdePackages.korganizer
 ]
