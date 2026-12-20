@@ -96,6 +96,17 @@
           };
         };
 
+        mako = in-river-session // {
+          Unit = {
+            Description = "Mako notification daemon.";
+          };
+          Service = {
+            Type = "simple";
+            ExecStart = "${lib.getExe' pkgs.mako "mako"}";
+            Restart = "always";
+          };
+        };
+
         sandbar = in-river-session // {
           Unit = {
             Description = "Bar for river compositor.";

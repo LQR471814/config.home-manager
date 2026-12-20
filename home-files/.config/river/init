@@ -98,8 +98,8 @@ riverctl focus-follows-cursor normal # Auto-focus windows
 
 # Common applications
 riverctl map normal $mod+Shift Return spawn "kitty"
-riverctl map normal $mod+Shift g spawn "makoctl restore"
-riverctl map normal $mod g spawn "makoctl dismiss"
+riverctl map normal $mod+Shift c spawn "makoctl restore"
+riverctl map normal $mod c spawn "makoctl dismiss"
 riverctl map normal $mod w spawn "$HOME/bin/windows"
 riverctl map normal $mod+Shift p spawn "sh -c 'notify-send -t 1000 -e \"Starting keepassxc...\"; keepassxc'"
 riverctl map normal $mod f spawn "sh -c 'notify-send -t 1000 -e \"Starting firefox...\"; firefox'"
