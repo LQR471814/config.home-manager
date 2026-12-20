@@ -4,9 +4,9 @@
 }:
 let
   inherit (pkgs)
-    picocom
+    tio
     ;
 in
 [
-  picocom
+  tio
 ]
