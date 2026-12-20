@@ -124,6 +124,9 @@ riverctl rule-add -title "Attach File*" float
 riverctl rule-add -app-id thunderbird float
 riverctl rule-add -app-id thunderbird -title "*Mozilla Thunderbird" no-float
 
+# KOrganizer floating windows
+riverctl rule-add -title "Configure Keyboard Shortcuts*" float
+
 # FreeRDP floating window by default
 riverctl rule-add -app-id xfreerdp float
 
