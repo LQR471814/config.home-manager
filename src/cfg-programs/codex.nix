@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+_:
 {
   programs.codex = {
     enable = true;
@@ -17,34 +17,7 @@
         ];
         status_line_use_colors = true;
         screen_reader_detection_done = true;
-        notifications = true;
-        notification_condition = "always";
-        notification_method = "bel";
       };
-      hooks =
-        let
-          notify = msg: {
-            type = "command";
-            command = "${pkgs.libnotify}/bin/notify-send -t 3000 'Codex' '${msg}' >/dev/null";
-            async = true;
-          };
-        in
-        {
-          PermissionRequest = [
-            {
-              hooks = [
-                (notify "Needs permission.")
-              ];
-            }
-          ];
-          Stop = [
-            {
-              hooks = [
-                (notify "Turn finished.")
-              ];
-            }
-          ];
-        };
     };
   };
 }
