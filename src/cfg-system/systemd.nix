@@ -63,6 +63,8 @@
         river = {
           Unit = {
             Description = "River wayland compositor";
+            # don't reload river.service when switching home-manager configuration
+            X-SwitchMethod = "keep-old";
             Documentation = [ "man:river(1)" ];
             BindsTo = [ "river-session.target" ];
             PartOf = [ "river-session.target" ];
