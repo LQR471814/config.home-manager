@@ -102,10 +102,8 @@
           };
         };
 
-        mako = after-river-started // {
-          Unit = {
-            Description = "Mako notification daemon.";
-          };
+        mako = lib.recursiveUpdate after-river-started {
+          Unit.Description = "Mako notification daemon.";
           Service = {
             Type = "simple";
             ExecStart = "${lib.getExe' pkgs.mako "mako"}";
@@ -114,10 +112,8 @@
           };
         };
 
-        sandbar = after-river-started // {
-          Unit = {
-            Description = "Bar for river compositor.";
-          };
+        sandbar = lib.recursiveUpdate after-river-started {
+          Unit.Description = "Bar for river compositor.";
           Service = {
             Type = "simple";
             ExecStart = "${lib.getExe' pkgs.nushell "nu"} ${HOME}/.config/river/bar.nu";
