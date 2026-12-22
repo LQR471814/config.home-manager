@@ -29,6 +29,7 @@
 
       # allow ctrl-1, etc... special key combos to work
       set -s extended-keys on
+      set -g extended-keys-format csi-u
 
       # make ctrl + tab work
       bind-key -n C-Tab send-keys Escape "[9;5u"
