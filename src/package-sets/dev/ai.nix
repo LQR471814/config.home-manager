@@ -8,6 +8,7 @@ let
     # antigravity-fhs
     codex
     kiro-cli
+    pi-coding-agent
     ;
 in
 [
@@ -15,5 +16,6 @@ in
   # antigravity-fhs
   codex
   kiro-cli
+  pi-coding-agent
   # upscayl-ncnn
 ]

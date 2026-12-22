@@ -48,6 +48,10 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    pi-coding-agent = {
+      url = "github:earendil-works/pi/stable";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -66,6 +70,7 @@
       topiary-nushell,
       marksman,
       sops-nix,
+      pi-coding-agent,
 
       ...
     }:
@@ -85,6 +90,7 @@
             nu_plugin_caldav = nu_plugin_caldav.packages.${system}.default;
             topiary-nushell = topiary-nushell.packages.${system}.default;
             marksman = marksman.packages.${system}.default;
+            pi-coding-agent = pi-coding-agent.packages.${system}.default;
           })
           (import ./src/overlays/derivations.nix)
           (import ./src/overlays/overrides.nix)
