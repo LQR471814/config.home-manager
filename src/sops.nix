@@ -1,9 +1,11 @@
-_: {
+{ HOME, ... }: {
   sops = {
-    gnupg = {
-      home = "/home/lqr471814/.gnupg";
+    age = {
+      generateKey = false;
       sshKeyPaths = [ ];
+      keyFile = "${HOME}/.config/age/private-key";
     };
+    gnupg.sshKeyPaths = [ ];
 
     secrets = {
       ssh_homesrv_lqr471814 = {

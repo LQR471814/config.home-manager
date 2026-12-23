@@ -8,6 +8,7 @@ let
     gnupg
     kdePackages
     pinentry-qt
+    age
     ;
 in
 [
@@ -15,4 +16,5 @@ in
   gnupg
   kdePackages.kleopatra
   pinentry-qt
+  age
 ]
