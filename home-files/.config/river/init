@@ -120,6 +120,9 @@ riverctl map normal $mod v spawn pwvucontrol
 riverctl rule-add -title "Open File*" float
 riverctl rule-add -title "Attach File*" float
 
+# Camoufox rules
+riverctl rule-add -title "*Camoufox" tags 128
+
 # Thunderbird floating windows (make all thunderbird windows float, *except* for the main one)
 riverctl rule-add -app-id thunderbird float
 riverctl rule-add -app-id thunderbird -title "*Mozilla Thunderbird" no-float
