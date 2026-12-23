@@ -9,6 +9,9 @@ let
     codex
     kiro-cli
     pi-coding-agent
+    hermes-cli
+    hermes-desktop
+    camofox
     ;
 in
 [
@@ -17,5 +20,8 @@ in
   codex
   kiro-cli
   pi-coding-agent
+  hermes-cli
+  hermes-desktop
+  camofox
   # upscayl-ncnn
 ]

@@ -52,6 +52,13 @@
       url = "github:earendil-works/pi/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    hermes-agent = {
+      url = "github:LQR471814/hermes-agent";
+    };
+    camofox = {
+      url = "github:LQR471814/camofox-browser";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -71,6 +78,8 @@
       marksman,
       sops-nix,
       pi-coding-agent,
+      hermes-agent,
+      camofox,
 
       ...
     }:
@@ -91,6 +100,9 @@
             topiary-nushell = topiary-nushell.packages.${system}.default;
             marksman = marksman.packages.${system}.default;
             pi-coding-agent = pi-coding-agent.packages.${system}.default;
+            hermes-cli = hermes-agent.packages.${system}.default;
+            hermes-desktop = hermes-agent.packages.${system}.desktop;
+            camofox = camofox.packages.${system}.default;
           })
           (import ./src/overlays/derivations.nix)
           (import ./src/overlays/overrides.nix)

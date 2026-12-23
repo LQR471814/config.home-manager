@@ -137,6 +137,19 @@
           Install.WantedBy = [ "graphical-session.target" ];
         };
 
+        camofox = {
+          Unit = {
+            Description = "Camofox MCP daemon.";
+          };
+          Service = {
+            Type = "simple";
+            ExecStart = lib.getExe' pkgs.camofox "camofox-browser";
+            Restart = "on-failure";
+            RestartSec = 0;
+          };
+          Install.WantedBy = [ "graphical-session.target" ];
+        };
+
         awsync = {
           Unit = {
             Description = "synchronize activitywatch data";
