@@ -15,7 +15,6 @@
       SDL_IM_MODULE = "fcitx";
       GOBIN = "${HOME}/go/bin";
       CGO_ENABLED = "0";
-      SOPS_AGE_KEY_FILE = "${HOME}/.config/age/private-key";
     };
 
     sessionPath = [
