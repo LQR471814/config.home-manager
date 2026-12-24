@@ -9,3 +9,6 @@ news:
 
 lint:
 	statix check
+
+pi-containers:
+	podman build -f ./Containerfile.pi-ubuntu -t pi-ubuntu

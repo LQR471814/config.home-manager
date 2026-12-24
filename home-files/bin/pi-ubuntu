@@ -1,0 +1,2 @@
+#!/usr/bin/env nu
+podman run --rm -it --net=host -v $"(pwd):/workspace" -v pi-agent-home:/root/.pi/agent pi-ubuntu
