@@ -25,7 +25,6 @@
       shellAliases = {
         lzg = "lazygit";
         lzd = "lazydocker";
-        y = "yazi";
         nvt = "tmux-spawn.nu --attach $env.PWD 'nvim .'";
         nnvt = "tmux-spawn.nu --attach $env.PWD 'nix develop --command nvim .'";
         shut = "sudo shutdown now -h";

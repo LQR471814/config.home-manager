@@ -1,11 +1,22 @@
 {
   HOME,
   USER,
+  lib,
   pkgs,
   ...
 }:
 let
   paths = import ../paths.nix { inherit HOME USER; };
+  unzipMany = pkgs.writeShellApplication {
+    name = "unzip-many";
+    runtimeInputs = [
+      pkgs.nushell
+      pkgs.unzip
+    ];
+    text = ''
+      exec nu --no-config-file "${../../home-files/bin/unzip-many}" "$@"
+    '';
+  };
 in
 {
   programs.yazi = {
@@ -21,25 +32,26 @@ in
       open.prepend_rules = [
         {
           mime = "application/zip";
-          use = "unzip";
-        }
-        {
-          mime = "text/*";
-          use = "edit";
-        }
-        {
-          mime = "video/*";
-          use = "play";
+          use = [
+            "unzip"
+            "extract"
+            "reveal"
+          ];
         }
         {
           mime = "folder/local";
-          use = "shell";
+          use = [
+            "shell"
+            "edit"
+            "open"
+            "reveal"
+          ];
         }
       ];
       opener = {
         unzip = [
           {
-            run = ''~/bin/unzip-many "$@"'';
+            run = "${lib.getExe unzipMany} %s";
             block = false;
             orphan = false;
             desc = "Unzip the current file(s).";
@@ -47,7 +59,7 @@ in
         ];
         open = [
           {
-            run = ''xdg-open "$@"'';
+            run = "xdg-open %s1";
             desc = "Open with xdg.";
             block = false;
             orphan = true;
@@ -55,7 +67,7 @@ in
         ];
         play = [
           {
-            run = ''mpv --keep-open=yes "$@"'';
+            run = "mpv --keep-open=yes %s";
             desc = "Play file.";
             block = false;
             orphan = true;
@@ -63,14 +75,14 @@ in
         ];
         edit = [
           {
-            run = ''nvim "$@"'';
+            run = "nvim %s";
             desc = "Edit file.";
             block = true;
           }
         ];
         shell = [
           {
-            run = ''kitty -d "$@"'';
+            run = "kitty -d %s1";
             desc = "Open directory in new terminal.";
             block = false;
             orphan = true;
@@ -87,14 +99,6 @@ in
           ];
           run = "cd ${paths.home.applications}";
           desc = "Go to Applications";
-        }
-        {
-          on = [
-            "g"
-            "c"
-          ];
-          run = "cd ${paths.home.code}";
-          desc = "Go to Code";
         }
         {
           on = [
@@ -152,16 +156,16 @@ in
           run = "cd ${paths.usb}";
           desc = "Go to USB devices.";
         }
+      ];
+      mgr.prepend_keymap = [
         {
           on = [
             "g"
-            "t"
+            "c"
           ];
-          run = "cd ${paths.home.trash}";
-          desc = "Go to Trash.";
+          run = "cd ${paths.home.code}";
+          desc = "Go to Code";
         }
-      ];
-      mgr.prepend_keymap = [
         {
           on = [ "m" ];
           run = "plugin bookmarks save";

@@ -1,4 +1,4 @@
-#!/home/lqr471814/.nix-profile/bin/nu
+#!/usr/bin/env nu
 
 def main [...args: string] {
   $args
