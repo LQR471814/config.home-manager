@@ -31,4 +31,9 @@ final: prev: {
   msitools = prev.msitools.overrideAttrs (_: {
     doCheck = false;
   });
+
+  mako = prev.mako.overrideAttrs (_: {
+    # https://github.com/emersion/mako/issues/636#issuecomment-7602153732
+    patches = (prev.mako.patches or [ ]) ++ [ ./mako-636.patch ];
+  });
 }
