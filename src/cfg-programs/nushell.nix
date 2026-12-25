@@ -53,6 +53,8 @@
           PATH = builtins.concatStringsSep "\n" (map (x: "\"${x}\"") config.home.sessionPath);
         in
         ''
+          use /etc/nushell/vpn.nu
+
           $env.PATH ++= [
           ${PATH}
           ]
