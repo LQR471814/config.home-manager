@@ -27,6 +27,12 @@
         IdentityFile = config.sops.secrets.ssh_homesrv_git.path;
         AddKeysToAgent = "yes";
       };
+      desktop = {
+        HostName = "192.168.1.13";
+        User = "lqr471814";
+        IdentityFile = config.sops.secrets.ssh_desktop.path;
+        AddKeysToAgent = "yes";
+      };
     };
   };
 }

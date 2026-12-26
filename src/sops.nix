@@ -18,6 +18,11 @@
         sopsFile = ../secrets/id_homesrv_git;
         format = "binary";
       };
+      ssh_desktop = {
+        mode = "0400";
+        sopsFile = ../secrets/id_desktop;
+        format = "binary";
+      };
     };
   };
 }
