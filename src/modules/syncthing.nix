@@ -30,4 +30,16 @@
         };
       };
     };
+
+  home.file =
+    let
+      stignore = {
+        source = ../../.stignore;
+      };
+    in
+    {
+      "Applications/.stignore" = stignore;
+      "Documents/.stignore" = stignore;
+      "Music/.stignore" = stignore;
+    };
 }

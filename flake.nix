@@ -169,7 +169,6 @@
             ./src/nix.nix
             ./src/user.nix
 
-            ./src/home-files.nix
             ./src/darkmode.nix
             ./src/sops.nix
             ./src/ssh.nix

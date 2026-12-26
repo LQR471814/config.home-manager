@@ -3,10 +3,8 @@
   ...
 }:
 {
-  home.packages =
-    with pkgs;
-    [
-      lua-language-server
-      luaPackages.lyaml
-    ];
+  home.packages = with pkgs; [
+    lua-language-server
+    luaPackages.lyaml
+  ];
 }

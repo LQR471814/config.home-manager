@@ -1,10 +1,9 @@
 {
   pkgs,
-  HOME,
   ...
-}@ctx:
+}:
 let
-  DIRNAME = toString ./..;
+  DIRNAME = toString ./../..;
 
   filterAttrs =
     pred: set:
@@ -25,7 +24,7 @@ let
     value = {
       source = DIRNAME + "/home-files/.config/" + name;
     };
-  }) (filterAttrs (name: value: name != "nushell") (builtins.readDir ../home-files/.config));
+  }) (filterAttrs (name: value: name != "nushell") (builtins.readDir ../../home-files/.config));
 
   # directories in `home-files/<dir>` will be symlinked to `~/<dir>` besides `.config` and `.thunderbird`
   homefiles =
@@ -43,40 +42,10 @@ let
             ".config"
             ".thunderbird"
           ])
-        ) (builtins.readDir ../home-files)
+        ) (builtins.readDir ../../home-files)
       );
 in
 {
   # `//` merges 2 attribute sets
-  home.file =
-    dotfiles
-    // homefiles
-    // (import ./dotfiles/tree-sitter.nix ctx)
-    // (import ./dotfiles/tofi.nix ctx)
-    // {
-      ".gnupg/gpg-agent.conf" = {
-        text = "pinentry-program ${HOME}/.nix-profile/bin/pinentry";
-      };
-      ".arduino15/arduino-cli.yaml" = {
-        text = "";
-      };
-      ".kiro/steering/caveman.md" = {
-        source = ../caveman.md;
-      };
-      ".kiro/settings/permissions.yaml" = {
-        source = ../kiro-permissions.yml;
-      };
-    }
-    // (
-      let
-        stignore = {
-          source = ../.stignore;
-        };
-      in
-      {
-        "Applications/.stignore" = stignore;
-        "Documents/.stignore" = stignore;
-        "Music/.stignore" = stignore;
-      }
-    );
+  home.file = dotfiles // homefiles;
 }

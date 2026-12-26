@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  ".config/tofi/config" = {
+  home.file.".config/tofi/config" = {
     text = ''
       # basics
       scale = true
