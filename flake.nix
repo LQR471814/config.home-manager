@@ -169,8 +169,6 @@
             ./src/nix.nix
             ./src/user.nix
 
-            ./src/services.nix
-            ./src/desktop.nix
             ./src/home-files.nix
             ./src/darkmode.nix
             ./src/sops.nix

@@ -5,7 +5,7 @@
   ...
 }:
 let
-  paths = import ../paths.nix { inherit USER HOME; };
+  paths = import ../../paths.nix { inherit USER HOME; };
 in
 {
   gtk = {

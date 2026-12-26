@@ -1,12 +1,5 @@
 { pkgs, ... }:
 {
-  imports = [
-    ./cfg-system/dconf.nix
-    ./cfg-system/mimeapps.nix
-    ./cfg-system/gtk.nix
-    ./cfg-system/i18n.nix
-  ];
-
   # cursor
   home.pointerCursor = {
     enable = true;
