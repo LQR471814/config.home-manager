@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  IS_LAPTOP,
+  ...
+}:
 {
   programs.nushell =
     let
@@ -51,10 +56,11 @@
       extraConfig =
         let
           PATH = builtins.concatStringsSep "\n" (map (x: "\"${x}\"") config.home.sessionPath);
+          # vpn.nu is only provisioned on the laptop (where the VPN is enabled).
+          vpnImport = pkgs.lib.optionalString IS_LAPTOP "use /etc/nushell/vpn.nu\n";
         in
         ''
-          use /etc/nushell/vpn.nu
-
+          ${vpnImport}
           $env.PATH ++= [
           ${PATH}
           ]
