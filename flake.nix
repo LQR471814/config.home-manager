@@ -85,6 +85,27 @@
     }:
     let
       system = "x86_64-linux";
+      HOSTNAME = builtins.readFile /etc/hostname;
+      HOME = builtins.getEnv "HOME";
+      USER = builtins.getEnv "USER";
+      IS_DESKTOP = builtins.match ".*desktop.*" HOSTNAME != null;
+      IS_LAPTOP = builtins.match ".*laptop.*" HOSTNAME != null;
+      SYSTEM_BIN = "/run/current-system/sw/bin";
+      CUDA_SUPPORT = IS_DESKTOP;
+      fix-pw = pkgs.callPackage ./src/lib/fix-pipewire.nix { };
+      extraSpecialArgs = {
+        inherit
+          system
+          pkgs
+          HOSTNAME
+          HOME
+          USER
+          IS_DESKTOP
+          IS_LAPTOP
+          SYSTEM_BIN
+          fix-pw
+          ;
+      };
       pkgs = import nixpkgs {
         inherit
           system
@@ -110,14 +131,14 @@
             pkgs = import unstable {
               inherit system;
               config = {
-                cudaSupport = builtins.pathExists /etc/nixos/DESKTOP;
+                cudaSupport = CUDA_SUPPORT;
                 allowUnfree = true;
               };
             };
           })
         ];
         config = {
-          cudaSupport = builtins.pathExists /etc/nixos/DESKTOP;
+          cudaSupport = CUDA_SUPPORT;
           allowUnfree = true;
           permittedInsecurePackages = [
             # TODO: temporary fix while
@@ -131,23 +152,9 @@
       };
     in
     {
-      packages.myconfig = pkgs.callPackage ./src/derivations/myconfig.nix {
-        final = null;
-        prev = null;
-      };
-
-      homeConfigurations.lqr471814 =
-        let
-          HOSTNAME = builtins.readFile /etc/hostname;
-          HOME = builtins.getEnv "HOME";
-          USER = builtins.getEnv "USER";
-          IS_DESKTOP = builtins.match ".*desktop.*" HOSTNAME != null;
-          IS_LAPTOP = builtins.match ".*laptop.*" HOSTNAME != null;
-          SYSTEM_BIN = "/run/current-system/sw/bin";
-          fix-pw = pkgs.callPackage ./src/lib/fix-pipewire.nix { };
-        in
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
+      homeConfigurations = {
+        lqr471814-laptop = home-manager.lib.homeManagerConfiguration {
+          inherit pkgs extraSpecialArgs;
           modules = [
             wayland-pipewire-idle-inhibit.homeModules.default
             sops-nix.homeManagerModules.sops
@@ -161,19 +168,13 @@
             ./src/sops.nix
             ./src/ssh.nix
           ];
-          extraSpecialArgs = {
-            inherit
-              system
-              pkgs
-              HOSTNAME
-              HOME
-              USER
-              IS_DESKTOP
-              IS_LAPTOP
-              SYSTEM_BIN
-              fix-pw
-              ;
-          };
         };
+        lqr471814-desktop = home-manager.lib.homeManagerConfiguration {
+          inherit pkgs extraSpecialArgs;
+          modules = [
+            ./src/nix.nix
+          ];
+        };
+      };
     };
 }
