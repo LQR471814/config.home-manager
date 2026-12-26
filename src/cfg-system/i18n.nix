@@ -1,7 +1,6 @@
 { pkgs, ... }:
 {
-  i18n = {
-  inputMethod = {
+  i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
     fcitx5.addons =
@@ -18,5 +17,11 @@
         kdePackages.fcitx5-chinese-addons
       ];
   };
-};
+
+  home.sessionVariables = {
+    GTK_IM_MODULE = "fcitx";
+    QT_IM_MODULE = "fcitx";
+    XMODIFIERS = "@im=fcitx";
+    SDL_IM_MODULE = "fcitx";
+  };
 }
