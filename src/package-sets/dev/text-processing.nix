@@ -5,7 +5,7 @@
 let
   inherit (pkgs)
     cloc
-    ripgrep
+    ripgrep-all
     fd
     ast-grep
     croc
@@ -18,10 +18,16 @@ let
     datepicker
     topiary
     ;
+
+  rga-rg-symlink = pkgs.runCommand "rga-rg-symlink" { } ''
+    mkdir -p "$out/bin"
+    ln -s ${ripgrep-all}/bin/rga "$out/bin/rg"
+  '';
 in
 [
+  rga-rg-symlink
   cloc
-  ripgrep
+  ripgrep-all
   fd
   ast-grep
   croc
