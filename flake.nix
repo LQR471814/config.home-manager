@@ -93,6 +93,11 @@
       SYSTEM_BIN = "/run/current-system/sw/bin";
       CUDA_SUPPORT = IS_DESKTOP;
       fix-pw = pkgs.callPackage ./src/lib/fix-pipewire.nix { };
+
+      # All .nix files under src/modules are home-manager modules; import them all.
+      moduleFiles = builtins.filter (path: pkgs.lib.hasSuffix ".nix" (toString path)) (
+        pkgs.lib.filesystem.listFilesRecursive ./src/modules
+      );
       extraSpecialArgs = {
         inherit
           system
@@ -152,22 +157,26 @@
       };
     in
     {
+      formatter.${system} = pkgs.nixfmt-tree;
+
       homeConfigurations = {
         lqr471814-laptop = home-manager.lib.homeManagerConfiguration {
           inherit pkgs extraSpecialArgs;
           modules = [
             wayland-pipewire-idle-inhibit.homeModules.default
             sops-nix.homeManagerModules.sops
+
             ./src/nix.nix
             ./src/user.nix
-            ./src/programs.nix
+
             ./src/services.nix
             ./src/desktop.nix
             ./src/home-files.nix
             ./src/darkmode.nix
             ./src/sops.nix
             ./src/ssh.nix
-          ];
+          ]
+          ++ moduleFiles;
         };
         lqr471814-desktop = home-manager.lib.homeManagerConfiguration {
           inherit pkgs extraSpecialArgs;

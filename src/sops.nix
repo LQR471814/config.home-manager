@@ -1,4 +1,9 @@
-{ HOME, ... }: {
+{ HOME, pkgs, ... }: {
+  home.packages = with pkgs; [
+    sops
+    age
+  ];
+
   sops = {
     age = {
       generateKey = false;

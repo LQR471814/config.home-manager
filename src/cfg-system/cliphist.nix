@@ -1,7 +1,6 @@
-_:
-{
+_: {
   services.cliphist = {
-  enable = true;
-  allowImages = true;
-};
+    enable = true;
+    allowImages = true;
+  };
 }

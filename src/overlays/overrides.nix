@@ -36,4 +36,16 @@ final: prev: {
     # https://github.com/emersion/mako/issues/636#issuecomment-7602153732
     patches = (prev.mako.patches or [ ]) ++ [ ./mako-636.patch ];
   });
+
+  # ardour crashes on changing pipewire quantum, we launch with fixed quantum
+  # (ardour tracker #10193)
+  ardour = prev.ardour.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+      prev.makeWrapper
+    ];
+    postFixup = (old.postFixup or "") + ''
+      wrapProgram $out/bin/ardour9 \
+        --set PIPEWIRE_QUANTUM "256/48000"
+    '';
+  });
 }

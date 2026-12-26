@@ -1,0 +1,21 @@
+{
+  pkgs,
+  ...
+}:
+{
+  home.packages = with pkgs; [
+    playerctl
+    zenity
+    wayland-pipewire-idle-inhibit
+    youtube-tui
+    mpv
+    darktable
+    geeqie
+    exiftool
+    paisa
+    hledger
+    activitywatch
+    trash-cli
+    wayfreeze
+  ];
+}

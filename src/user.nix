@@ -1,4 +1,9 @@
-{ HOME, pkgs, lib, ... }:
+{
+  HOME,
+  pkgs,
+  lib,
+  ...
+}:
 {
   home = {
     # basic configuration

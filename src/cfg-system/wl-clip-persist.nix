@@ -1,7 +1,6 @@
-_:
-{
+_: {
   services.wl-clip-persist = {
-  enable = true;
-  clipboardType = "regular";
-};
+    enable = true;
+    clipboardType = "regular";
+  };
 }
