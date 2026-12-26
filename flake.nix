@@ -85,101 +85,112 @@
     }:
     let
       system = "x86_64-linux";
-      HOSTNAME = builtins.readFile /etc/hostname;
-      HOME = builtins.getEnv "HOME";
-      USER = builtins.getEnv "USER";
-      IS_DESKTOP = builtins.match ".*desktop.*" HOSTNAME != null;
-      IS_LAPTOP = builtins.match ".*laptop.*" HOSTNAME != null;
+      USER = "lqr471814";
+      HOME = "/home/${USER}";
       SYSTEM_BIN = "/run/current-system/sw/bin";
-      CUDA_SUPPORT = IS_DESKTOP;
-      fix-pw = pkgs.callPackage ./src/lib/fix-pipewire.nix { };
 
-      # All .nix files under src/modules are home-manager modules; import them all.
-      moduleFiles = builtins.filter (path: pkgs.lib.hasSuffix ".nix" (toString path)) (
-        pkgs.lib.filesystem.listFilesRecursive ./src/modules
-      );
-      extraSpecialArgs = {
-        inherit
-          system
-          pkgs
-          HOSTNAME
-          HOME
-          USER
-          IS_DESKTOP
-          IS_LAPTOP
-          SYSTEM_BIN
-          fix-pw
-          ;
-      };
-      pkgs = import nixpkgs {
-        inherit
-          system
-          ;
-        overlays = [
-          (final: prev: {
-            cross-stream = xs.packages.${system}.default;
-            libtexprintf = libtexprintf.packages.${system}.default;
-            nu-lint = nu-lint.packages.${system}.default;
-            nu-type-alias = nu-type-alias.packages.${system}.default;
-            nu-type-fmt = nu-type-alias.packages.${system}.nu-type-fmt;
-            nu_plugin_caldav = nu_plugin_caldav.packages.${system}.default;
-            topiary-nushell = topiary-nushell.packages.${system}.default;
-            marksman = marksman.packages.${system}.default;
-            pi-coding-agent = pi-coding-agent.packages.${system}.default;
-            hermes-cli = hermes-agent.packages.${system}.default;
-            hermes-desktop = hermes-agent.packages.${system}.desktop;
-            camofox = camofox.packages.${system}.default;
-          })
-          (import ./src/overlays/derivations.nix)
-          (import ./src/overlays/overrides.nix)
-          (import ./src/overlays/unstable.nix {
-            pkgs = import unstable {
-              inherit system;
-              config = {
-                cudaSupport = CUDA_SUPPORT;
-                allowUnfree = true;
+      # Build a nixpkgs instance for a host. CUDA is enabled on the desktop only.
+      mkPkgs =
+        { cudaSupport }:
+        import nixpkgs {
+          inherit system;
+          overlays = [
+            (final: prev: {
+              cross-stream = xs.packages.${system}.default;
+              libtexprintf = libtexprintf.packages.${system}.default;
+              nu-lint = nu-lint.packages.${system}.default;
+              nu-type-alias = nu-type-alias.packages.${system}.default;
+              nu-type-fmt = nu-type-alias.packages.${system}.nu-type-fmt;
+              nu_plugin_caldav = nu_plugin_caldav.packages.${system}.default;
+              topiary-nushell = topiary-nushell.packages.${system}.default;
+              marksman = marksman.packages.${system}.default;
+              pi-coding-agent = pi-coding-agent.packages.${system}.default;
+              hermes-cli = hermes-agent.packages.${system}.default;
+              hermes-desktop = hermes-agent.packages.${system}.desktop;
+              camofox = camofox.packages.${system}.default;
+            })
+            (import ./src/overlays/derivations.nix)
+            (import ./src/overlays/overrides.nix)
+            (import ./src/overlays/unstable.nix {
+              pkgs = import unstable {
+                inherit system;
+                config = {
+                  inherit cudaSupport;
+                  allowUnfree = true;
+                };
               };
-            };
-          })
-        ];
-        config = {
-          cudaSupport = CUDA_SUPPORT;
-          allowUnfree = true;
-          permittedInsecurePackages = [
-            # TODO: temporary fix while
-            # https://github.com/NixOS/nixpkgs/pull/572466 is still pending
-            #
-            # home-manager only sees permittedInsecurePackages here, see:
-            # https://github.com/nix-community/home-manager/issues/4664
-            "firefox-esr-140-bin-unwrapped-140.17.0esr"
+            })
           ];
+          config = {
+            inherit cudaSupport;
+            allowUnfree = true;
+            permittedInsecurePackages = [
+              # TODO: temporary fix while
+              # https://github.com/NixOS/nixpkgs/pull/572466 is still pending
+              #
+              # home-manager only sees permittedInsecurePackages here, see:
+              # https://github.com/nix-community/home-manager/issues/4664
+              "firefox-esr-140-bin-unwrapped-140.17.0esr"
+            ];
+          };
         };
-      };
+
+      # Every .nix file under a modules directory is a home-manager module.
+      modulesIn =
+        dir:
+        builtins.filter (path: pkgs.lib.hasSuffix ".nix" (toString path)) (
+          pkgs.lib.filesystem.listFilesRecursive dir
+        );
+
+      # pkgs instance used for flake-level outputs (formatter, lint). Headless.
+      pkgs = mkPkgs { cudaSupport = false; };
+
+      # Build a home-manager configuration for a host. Each host gets the
+      # shared modules plus its own host-specific modules.
+      mkHost =
+        {
+          host,
+          cudaSupport,
+          extraModules ? [ ],
+        }:
+        let
+          hostPkgs = mkPkgs { inherit cudaSupport; };
+        in
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = hostPkgs;
+          extraSpecialArgs = {
+            inherit
+              system
+              host
+              HOME
+              USER
+              SYSTEM_BIN
+              ;
+            pkgs = hostPkgs;
+            IS_LAPTOP = host == "laptop";
+            IS_DESKTOP = host == "desktop";
+            fix-pw = hostPkgs.callPackage ./src/lib/fix-pipewire.nix { };
+          };
+          modules = [
+            sops-nix.homeManagerModules.sops
+          ]
+          ++ extraModules
+          ++ modulesIn ./src/modules/shared
+          ++ modulesIn (./src/modules + "/${host}");
+        };
     in
     {
       formatter.${system} = pkgs.nixfmt-tree;
 
       homeConfigurations = {
-        lqr471814-laptop = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs extraSpecialArgs;
-          modules = [
-            wayland-pipewire-idle-inhibit.homeModules.default
-            sops-nix.homeManagerModules.sops
-
-            ./src/nix.nix
-            ./src/user.nix
-
-            ./src/darkmode.nix
-            ./src/sops.nix
-            ./src/ssh.nix
-          ]
-          ++ moduleFiles;
+        lqr471814-laptop = mkHost {
+          host = "laptop";
+          cudaSupport = false;
+          extraModules = [ wayland-pipewire-idle-inhibit.homeModules.default ];
         };
-        lqr471814-desktop = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs extraSpecialArgs;
-          modules = [
-            ./src/nix.nix
-          ];
+        lqr471814-desktop = mkHost {
+          host = "desktop";
+          cudaSupport = true;
         };
       };
     };

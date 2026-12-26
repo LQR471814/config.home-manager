@@ -3,7 +3,7 @@
   ...
 }:
 let
-  DIRNAME = toString ./../..;
+  DIRNAME = toString ./../../..;
 
   filterAttrs =
     pred: set:
@@ -24,7 +24,7 @@ let
     value = {
       source = DIRNAME + "/home-files/.config/" + name;
     };
-  }) (filterAttrs (name: value: name != "nushell") (builtins.readDir ../../home-files/.config));
+  }) (filterAttrs (name: value: name != "nushell") (builtins.readDir ../../../home-files/.config));
 
   # directories in `home-files/<dir>` will be symlinked to `~/<dir>` besides `.config` and `.thunderbird`
   homefiles =
@@ -42,7 +42,7 @@ let
             ".config"
             ".thunderbird"
           ])
-        ) (builtins.readDir ../../home-files)
+        ) (builtins.readDir ../../../home-files)
       );
 in
 {

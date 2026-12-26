@@ -8,7 +8,7 @@
 
 derivation {
   name = "nu-xs";
-  system = builtins.currentSystem;
+  system = prev.stdenv.hostPlatform.system;
   builder = "${busybox}/bin/sh";
   args = [
     "-c"

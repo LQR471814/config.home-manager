@@ -1,12 +1,11 @@
 {
-  IS_LAPTOP,
   pkgs,
   lib,
   ...
 }:
 {
   services.swayidle = {
-    enable = IS_LAPTOP;
+    enable = true;
     events = {
       "before-sleep" = "${lib.getExe' pkgs.swaylock "swaylock"} -f";
     };

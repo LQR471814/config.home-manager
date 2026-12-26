@@ -15,17 +15,17 @@
     secrets = {
       ssh_homesrv_lqr471814 = {
         mode = "0400";
-        sopsFile = ../secrets/id_homesrv_lqr471814;
+        sopsFile = ../../../secrets/id_homesrv_lqr471814;
         format = "binary";
       };
       ssh_homesrv_git = {
         mode = "0400";
-        sopsFile = ../secrets/id_homesrv_git;
+        sopsFile = ../../../secrets/id_homesrv_git;
         format = "binary";
       };
       ssh_desktop = {
         mode = "0400";
-        sopsFile = ../secrets/id_desktop;
+        sopsFile = ../../../secrets/id_desktop;
         format = "binary";
       };
     };

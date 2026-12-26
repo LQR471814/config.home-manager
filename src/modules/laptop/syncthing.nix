@@ -34,7 +34,7 @@
   home.file =
     let
       stignore = {
-        source = ../../.stignore;
+        source = ../../../.stignore;
       };
     in
     {

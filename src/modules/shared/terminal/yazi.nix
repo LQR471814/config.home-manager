@@ -5,7 +5,7 @@
   ...
 }:
 let
-  paths = import ../../paths.nix { inherit HOME USER; };
+  paths = import ../../../paths.nix { inherit HOME USER; };
 in
 {
   programs.yazi = {

@@ -6,7 +6,6 @@ with pkgs;
     # antigravity-fhs
     codex
     kiro-cli
-    pi-coding-agent
     hermes-cli
     hermes-desktop
     camofox
