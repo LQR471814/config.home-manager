@@ -105,8 +105,7 @@
               topiary-nushell = topiary-nushell.packages.${system}.default;
               marksman = marksman.packages.${system}.default;
               pi-coding-agent = pi-coding-agent.packages.${system}.default;
-              hermes-cli = hermes-agent.packages.${system}.default;
-              hermes-desktop = hermes-agent.packages.${system}.desktop;
+              hermes-src = hermes-agent;
               camofox = camofox.packages.${system}.default;
             })
             (import ./src/overlays/derivations.nix)
