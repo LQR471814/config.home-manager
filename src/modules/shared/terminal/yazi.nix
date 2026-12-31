@@ -40,7 +40,7 @@ in
       opener = {
         unzip = [
           {
-            run = "${HOME}/.nix-profile/bin/unzip-many %s";
+            run = "${HOME}/bin/unzip-many %s";
             block = false;
             orphan = false;
             desc = "Unzip the current file(s).";
