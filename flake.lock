@@ -230,6 +230,26 @@
         "type": "github"
       }
     },
+    "hs-decide": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798759349,
+        "narHash": "sha256-mqn2tN522YAKhIG8f6LD7bewBYMeEYogtxEqIQrsJAE=",
+        "ref": "refs/heads/master",
+        "rev": "239e253c0d2fe242b36ac8b33e35b044826f9a7f",
+        "revCount": 6,
+        "type": "git",
+        "url": "git://192.168.1.10:9418/hs-decide.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "git://192.168.1.10:9418/hs-decide.git"
+      }
+    },
     "libtexprintf": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -530,6 +550,7 @@
         "camofox": "camofox",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
+        "hs-decide": "hs-decide",
         "libtexprintf": "libtexprintf",
         "marksman": "marksman",
         "nixpkgs": "nixpkgs_2",
