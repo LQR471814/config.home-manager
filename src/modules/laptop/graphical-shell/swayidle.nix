@@ -1,13 +1,8 @@
-{
-  pkgs,
-  lib,
-  ...
-}:
-{
+_: {
   services.swayidle = {
     enable = true;
     events = {
-      "before-sleep" = "${lib.getExe' pkgs.swaylock "swaylock"} -f";
+      "before-sleep" = "/run/current-system/sw/bin/systemctl --user start hyprlock.service";
     };
     timeouts = [
       {

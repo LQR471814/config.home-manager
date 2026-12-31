@@ -24,7 +24,7 @@ let
     "services.mako"
     "services.kanshi"
     "services.swayidle"
-    "services.swaylock"
+    "services.hyprlock"
     "services.darkman"
     "services.cliphist"
     "services.wl-clip-persist"
