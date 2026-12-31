@@ -1,6 +1,10 @@
 { pkgs, ... }:
 let
   llmUrl = "http://192.168.1.10:18080/v1";
+  # hs-decide-1-flash on vLLM CUDA on the desktop (RTX 2060): ~/ai/hs-decide
+  # there, served on :8188 in float16. Reached through Doormouse's TCP route
+  # on homesrv (:18081 -> 192.168.1.13:8188) so a request wakes the desktop.
+  decisionUrl = "http://192.168.1.10:18081";
 in
 {
   services.podman = {
@@ -24,6 +28,20 @@ in
         HINDSIGHT_API_LLM_BASE_URL = llmUrl;
         HINDSIGHT_API_LLM_API_KEY = "not-needed";
         HINDSIGHT_API_LLM_MODEL = "gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf";
+
+        # hs-decide-1-flash for consolidation, reflect and page refresh; recall
+        # stays on the local reranker (provider none) so recall never depends on
+        # the desktop being awake.
+        HINDSIGHT_API_DECISION_MODEL_PROVIDER = "hindsight";
+        HINDSIGHT_API_DECISION_MODEL_BASE_URL = decisionUrl;
+        HINDSIGHT_API_DECISION_MODEL_MODEL = "hs-decide-1-flash";
+        HINDSIGHT_API_DECISION_MODEL_API_KEY = "not-needed";
+        # Server window is 16384; Hindsight counts the whole request body with
+        # o200k_base, so keep its ceiling below the model window.
+        HINDSIGHT_API_DECISION_MODEL_MAX_REQUEST_TOKENS = "12000";
+        HINDSIGHT_API_DECISION_MODEL_MAX_CONCURRENT = "2";
+        HINDSIGHT_API_DECISION_MODEL_TIMEOUT = "120";
+        HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER = "none";
       };
       extraConfig = {
         Unit.StartLimitIntervalSec = 0;

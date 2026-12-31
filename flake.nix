@@ -59,6 +59,11 @@
       url = "github:LQR471814/camofox-browser";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    hs-decide = {
+      url = "git+git://192.168.1.10:9418/hs-decide.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -80,6 +85,7 @@
       pi-coding-agent,
       hermes-agent,
       camofox,
+      hs-decide,
 
       ...
     }:
@@ -173,6 +179,7 @@
           modules = [
             sops-nix.homeManagerModules.sops
             hermes-agent.homeManagerModules.default
+            hs-decide.homeManagerModules.default
           ]
           ++ extraModules
           ++ modulesIn ./src/modules/shared
