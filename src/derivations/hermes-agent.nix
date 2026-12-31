@@ -16,8 +16,22 @@ let
       dontCheckRuntimeDeps = true;
     };
 in
-source.packages.${system}.default.override {
+source.packages.${system}.default.override (upstream: {
   version = hermesVersion;
+  # The Python wheel is built separately from the outer Hermes wrapper.
+  callPackage = path: args:
+    upstream.callPackage path (
+      if toString path == "${source}/nix/python.nix" then
+        args // {
+          pythonSrc = hermesPkgs.applyPatches {
+            name = "hermes-python-source-zip-timestamps";
+            src = args.pythonSrc;
+            patches = [ ./patches/hermes-zip-timestamps.patch ];
+          };
+        }
+      else
+        args
+    );
   extraPythonPackages = [
     (hermesPluginWheel "hindsight-client" "1.4.1"
       "https://files.pythonhosted.org/packages/9f/f4/0e9ed5c563642e72fe4be0a167901b020e168136079e33afa6db2f8e9052/hindsight_client-1.4.1-py3-none-any.whl"
@@ -28,4 +42,4 @@ source.packages.${system}.default.override {
       "sha256-AXk9t2OXMfzLUmAPHo6tl7nivgNqQeZRlF+wC5FWNIo="
     )
   ];
-}
+})
