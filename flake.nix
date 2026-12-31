@@ -172,6 +172,7 @@
           };
           modules = [
             sops-nix.homeManagerModules.sops
+            hermes-agent.homeManagerModules.default
           ]
           ++ extraModules
           ++ modulesIn ./src/modules/shared
