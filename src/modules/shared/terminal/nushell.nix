@@ -46,8 +46,8 @@
         sbtop = "sudo (which btop | get 0.path)";
         wait-for = "systemd-inhibit --what idle --mode block --who $env.USER --why \"Manual idle inhibit\"";
         noidle = "systemd-inhibit --what idle --mode block --who $env.USER --why \"Manual idle inhibit\" sleep infinity";
-        vpi = "ssh -t microvm_pi pi";
-        vsh = "ssh microvm_pi";
+        vpi = "ssh -t microvm_pi 'cd /home && pi'";
+        vsh = "ssh -t microvm_pi 'cd /home && bash'";
       };
       plugins = [
         # nushellPlugins.polars
