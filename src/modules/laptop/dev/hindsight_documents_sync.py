@@ -12,7 +12,6 @@ from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 
 BANK = "http://127.0.0.1:8888/v1/default/knowledge-banks/documents"
-ROOTS = ("Archive", "Skills")
 EXCLUDED = {"taxes", "receipts", "node_modules", "__pycache__", "site-packages"}
 FORMATS = {
     ".md",
@@ -38,13 +37,12 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def inventory(root):
+def inventory(roots):
     def raise_error(error):
         raise error
 
     files = {}
-    for sub in ROOTS:
-        source = root / sub
+    for source in roots:
         if not source.is_dir() or source.is_symlink():
             raise OSError(f"Expected local directory: {source}")
         for folder, dirs, names in os.walk(source, onerror=raise_error):
@@ -66,15 +64,16 @@ def inventory(root):
                     continue
                 st = p.stat()
                 if 0 < st.st_size <= MAX_FILE:
-                    rel = p.relative_to(root).as_posix()
+                    abspath = p.as_posix()
                     data = p.read_bytes()
                     if (
                         st.st_size != len(data)
                         or st.st_mtime_ns != p.stat().st_mtime_ns
                     ):
-                        raise OSError(f"File changed during scan: {rel}")
-                    files["docs-" + digest(rel.encode())] = {
-                        "path": rel,
+                        raise OSError(f"File changed during scan: {abspath}")
+                    files[abspath] = {
+                        "path": abspath,
+                        "folder": source.name,
                         "sha": digest(data),
                         "mtime": st.st_mtime,
                     }
@@ -84,14 +83,13 @@ def inventory(root):
 def plan(files, remote, previous, absent):
     uploads, deletes = [], []
     state = dict(previous)
-    for key, local in files.items():
-        snapshot = {k: local[k] for k in ("path", "sha")}
-        old = state.get(key)
+    for path, local in files.items():
+        old = state.get(path)
         if old and old.get("missing"):
-            old = state[key] = {k: old[k] for k in ("path", "sha")}
-        doc = remote.get(key)
+            old = state[path] = {k: old[k] for k in ("id", "path", "sha")}
+        doc = remote.get(path)
         if doc is None:
-            uploads.append(key)
+            uploads.append(path)
         elif old and old["sha"] == local["sha"]:
             continue
         elif not old and (
@@ -99,19 +97,19 @@ def plan(files, remote, previous, absent):
             and local["mtime"] <= datetime.fromisoformat(doc["updated_at"]).timestamp()
         ):
             # Adopt exact paths already uploaded by the one-time import.
-            state[key] = snapshot
+            state[path] = {"id": doc["document_id"], "path": path, "sha": local["sha"]}
         elif doc["status"] not in ("pending", "processing"):
-            uploads.append(key)
-    for key in previous.keys() - files.keys():
-        if key not in remote:
-            state.pop(key, None)
-        elif key not in absent:
-            state[key] = {k: previous[key][k] for k in ("path", "sha")}
-        elif remote[key]["status"] not in ("pending", "processing"):
-            if previous[key].get("missing"):
-                deletes.append(key)
+            uploads.append(path)
+    for path in previous.keys() - files.keys():
+        if path not in remote:
+            state.pop(path, None)
+        elif path not in absent:
+            state[path] = {k: previous[path][k] for k in ("id", "path", "sha")}
+        elif remote[path]["status"] not in ("pending", "processing"):
+            if previous[path].get("missing"):
+                deletes.append(path)
             else:
-                state[key] = dict(previous[key], missing=True)
+                state[path] = dict(previous[path], missing=True)
     return uploads, deletes, state
 
 
@@ -137,18 +135,18 @@ def list_remote():
             raise RuntimeError("Incomplete document listing; retry next run")
 
 
-def upload(root, files, keys):
+def upload(files, ids, paths):
     boundary = uuid.uuid4().hex
     chunks, options = [], []
-    for key in keys:
-        local = files[key]
-        rel = local["path"]
-        p = root / rel
+    for path in paths:
+        local = files[path]
+        abspath = local["path"]
+        p = Path(abspath)
         body = p.read_bytes()
         if digest(body) != local["sha"]:
-            raise OSError(f"File changed before upload: {rel}")
+            raise OSError(f"File changed before upload: {abspath}")
         suffix = p.suffix.lower()
-        filename = rel
+        filename = abspath
         if suffix in {".tex", ".tsv"}:
             body = body.decode("utf-8-sig").encode()
             filename += ".txt"
@@ -196,11 +194,11 @@ def upload(root, files, keys):
         )
         options.append(
             {
-                "document_id": key,
+                "document_id": ids[path],
                 "tags": [
                     "source:documents",
-                    "folder:" + rel.split("/")[0].lower(),
-                    "path:" + rel,
+                    "folder:" + local["folder"].lower(),
+                    "path:" + abspath,
                 ],
             }
         )
@@ -214,7 +212,7 @@ def upload(root, files, keys):
     result = api(
         "/files/ingest", b"".join(chunks), "multipart/form-data; boundary=" + boundary
     )
-    if set(result["document_ids"]) != set(keys):
+    if set(result["document_ids"]) != {ids[path] for path in paths}:
         raise RuntimeError("Returned upload IDs do not match")
 
 
@@ -224,56 +222,131 @@ def save_state(path, state):
     temp.replace(path)
 
 
+def migrate(previous, all_remote, files, dry_run):
+    """One-time move from ~/Documents-relative identities to absolute paths.
+
+    Documents were originally keyed and tagged by their path relative to
+    ~/Documents (e.g. `Skills/foo.md`). The sync now keys everything by the
+    absolute path. The server cannot rename a document_id or PATCH this bank's
+    tags, so migration re-ingests each file under its absolute-path identity and
+    deletes the stale relative-path document. Runs once, recorded by a marker in
+    the manifest; safe to interrupt and resume.
+    """
+    if previous.get("_schema") == 2:
+        return previous, []
+    base = Path.home() / "Documents"
+    stale = []
+    resolvable = 0
+    for doc in all_remote.values():
+        tags = doc["tags"]
+        if "source:documents" not in tags:
+            continue
+        rels = [t[5:] for t in tags if t.startswith("path:")]
+        if len(rels) != 1 or rels[0].startswith("/"):
+            continue
+        # Every old-scheme document is retired. When the file still resolves
+        # under a configured root, the upload pass re-ingests it under its
+        # absolute-path identity; otherwise it is simply dropped.
+        stale.append(doc["document_id"])
+        if (base / rels[0]).as_posix() in files:
+            resolvable += 1
+    print(
+        f"migration: retiring {len(stale)} relative-path document(s); "
+        f"{resolvable} re-ingest under absolute paths",
+        flush=True,
+    )
+    if dry_run:
+        return previous, []
+    # Guard against a misconfigured root list silently deleting the whole bank:
+    # a genuine path move re-ingests almost everything it retires.
+    if len(stale) > 20 and resolvable < len(stale) * 0.9:
+        raise RuntimeError(
+            f"Refusing migration: only {resolvable} of {len(stale)} documents "
+            f"resolve under the configured roots; check the root paths"
+        )
+    # Drop any manifest entries still keyed by the old relative path so the
+    # upload pass re-ingests them under their absolute-path identity.
+    state = {k: v for k, v in previous.items() if k.startswith("/")}
+    return state, stale
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "roots",
+        nargs="+",
+        help="Absolute paths of directories to sync",
+    )
     args = parser.parse_args()
-    root = Path.home() / "Documents"
+    roots = [Path(r).expanduser() for r in args.roots]
+    for r in roots:
+        if not r.is_absolute():
+            raise SystemExit(f"Root must be an absolute path: {r}")
     state_path = Path(os.environ["STATE_DIRECTORY"]) / "manifest.json"
     previous = json.loads(state_path.read_text()) if state_path.exists() else {}
-    files = inventory(root)
+    files = inventory(roots)
     all_remote = list_remote()
+    previous, migrate_deletes = migrate(previous, all_remote, files, args.dry_run)
     remote = {}
-    for key, doc in all_remote.items():
+    for doc in all_remote.values():
+        doc_id = doc["document_id"]
         tags = doc["tags"]
         paths = [t[5:] for t in tags if t.startswith("path:")]
         if (
             len(paths) == 1
             and "source:documents" in tags
-            and key == "docs-" + digest(paths[0].encode())
+            and paths[0].startswith("/")
+            and doc_id not in migrate_deletes
         ):
-            remote[key] = doc
-        elif key in files:
-            raise RuntimeError(f"Unmanaged document ID collision: {key}")
+            path = paths[0]
+            if path in remote:
+                raise RuntimeError(f"Duplicate managed document for path: {path}")
+            remote[path] = doc
     absent = set()
-    for key in previous.keys() - files.keys():
-        path = root / previous[key]["path"]
+    for path in previous.keys() - files.keys():
+        if path.startswith("_"):
+            continue
         try:
-            path.lstat()
+            Path(path).lstat()
         except FileNotFoundError:
-            absent.add(key)
-    uploads, deletes, state = plan(files, remote, previous, absent)
+            absent.add(path)
+    uploads, deletes, state = plan(
+        files, remote, {k: v for k, v in previous.items() if not k.startswith("_")}, absent
+    )
     print(
-        f"{len(files)} eligible; {len(uploads)} upload(s), {len(deletes)} removal(s); "
+        f"{len(files)} eligible; {len(uploads)} upload(s), "
+        f"{len(deletes) + len(migrate_deletes)} removal(s); "
         f"{sum(d['status'] == 'failed' for d in remote.values())} index failures",
         flush=True,
     )
     if args.dry_run:
         return
+    # Retire stale relative-path documents before marking the schema migrated,
+    # so an interrupted run re-lists and finishes the deletions next time.
+    for doc_id in migrate_deletes:
+        api("/documents/" + doc_id, method="DELETE")
+    state["_schema"] = 2
     save_state(state_path, state)
     errors = 0
+    # Reuse an existing remote id when replacing a known path so the ingest
+    # overwrites in place; mint a fresh id for genuinely new files.
+    ids = {}
+    for path in uploads:
+        doc = remote.get(path)
+        ids[path] = doc["document_id"] if doc else "docs-" + digest(path.encode())
     # Cap each run; a large backlog shouldn't monopolize the local server.
     for i in range(0, min(len(uploads), 32), 4):
         batch = uploads[i : i + 4]
         try:
-            upload(root, files, batch)
+            upload(files, ids, batch)
         except (HTTPError, OSError, UnicodeError, subprocess.SubprocessError) as error:
             print(f"Batch failed, retrying individually: {error}", flush=True)
             successful = []
-            for key in batch:
+            for path in batch:
                 try:
-                    upload(root, files, [key])
-                    successful.append(key)
+                    upload(files, ids, [path])
+                    successful.append(path)
                 except (
                     HTTPError,
                     OSError,
@@ -281,27 +354,24 @@ def main():
                     subprocess.SubprocessError,
                 ) as item_error:
                     errors += 1
-                    print(
-                        f"Upload failed: {files[key]['path']}: {item_error}", flush=True
-                    )
+                    print(f"Upload failed: {path}: {item_error}", flush=True)
         else:
             successful = batch
-        for key in successful:
-            state[key] = {k: files[key][k] for k in ("path", "sha")}
+        for path in successful:
+            state[path] = {"id": ids[path], "path": path, "sha": files[path]["sha"]}
         save_state(state_path, state)
     if len(deletes) > 20:
         raise RuntimeError(
             "Refusing bulk deletion (more than 20 missing files); check the source folders"
         )
-    for key in deletes:
-        path = root / state[key]["path"]
+    for path in deletes:
         try:
-            path.lstat()
+            Path(path).lstat()
             continue
         except FileNotFoundError:
             pass
-        api("/documents/" + key, method="DELETE")
-        state.pop(key)
+        api("/documents/" + state[path]["id"], method="DELETE")
+        state.pop(path)
         save_state(state_path, state)
     if errors:
         raise SystemExit(1)
