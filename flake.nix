@@ -8,7 +8,6 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
     wayland-pipewire-idle-inhibit = {
       url = "github:rafaelrc7/wayland-pipewire-idle-inhibit";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -17,7 +16,6 @@
       url = "github:xbwwj/libtexprintf-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
     xs = {
       url = "github:cablehead/xs";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -38,12 +36,10 @@
       url = "github:LQR471814/nu_plugin_caldav";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
     marksman = {
       url = "github:LQR471814/marksman/nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -59,7 +55,6 @@
       url = "github:LQR471814/camofox-browser";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
     hs-decide = {
       url = "git+git://192.168.1.10:9418/hs-decide.git";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -71,10 +66,8 @@
       nixpkgs,
       unstable,
       home-manager,
-
       wayland-pipewire-idle-inhibit,
       libtexprintf,
-
       xs,
       nu-lint,
       nu_plugin_caldav,
