@@ -28,6 +28,11 @@
         sopsFile = ../../../secrets/id_desktop;
         format = "binary";
       };
+      ssh_microvm_pi = {
+        mode = "0400";
+        sopsFile = ../../../secrets/id_microvm_pi;
+        format = "binary";
+      };
       hermes_env = {
         mode = "0400";
         sopsFile = ../../../secrets/hermes.env;

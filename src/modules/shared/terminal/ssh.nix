@@ -33,6 +33,12 @@
         IdentityFile = config.sops.secrets.ssh_desktop.path;
         AddKeysToAgent = "yes";
       };
+      microvm_pi = {
+        HostName = "192.168.100.100";
+        User = "root";
+        IdentityFile = config.sops.secrets.ssh_microvm_pi.path;
+        AddKeysToAgent = "yes";
+      };
     };
   };
 }
