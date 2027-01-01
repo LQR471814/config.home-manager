@@ -5,6 +5,8 @@ let
   # there, served on :8188 in float16. Reached through Doormouse's TCP route
   # on homesrv (:18081 -> 192.168.1.13:8188) so a request wakes the desktop.
   decisionUrl = "http://192.168.1.10:18081";
+  # Doormouse wakes the desktop and forwards :18082 to its embedding service on :8189.
+  kbEmbeddingsUrl = "http://192.168.1.10:18082/v1";
 in
 {
   services.podman = {
@@ -28,6 +30,14 @@ in
         HINDSIGHT_API_LLM_BASE_URL = llmUrl;
         HINDSIGHT_API_LLM_API_KEY = "not-needed";
         HINDSIGHT_API_LLM_MODEL = "gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf";
+
+        # Only knowledge-bank ingestion and search use the remote embedder.
+        HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER = "openai";
+        HINDSIGHT_API_KB_EMBEDDINGS_BASE_URL = kbEmbeddingsUrl;
+        HINDSIGHT_API_KB_EMBEDDINGS_MODEL = "google/embeddinggemma-2";
+        HINDSIGHT_API_KB_EMBEDDINGS_DIMENSIONS = "768";
+        HINDSIGHT_API_KB_EMBEDDINGS_MODALITIES = "text,image";
+        HINDSIGHT_API_KB_EMBEDDINGS_MAX_IN_FLIGHT = "2";
 
         # hs-decide-1-flash for consolidation, reflect and page refresh; recall
         # stays on the local reranker (provider none) so recall never depends on
