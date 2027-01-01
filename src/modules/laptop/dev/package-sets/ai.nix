@@ -6,8 +6,6 @@ with pkgs;
     # antigravity-fhs
     codex
     kiro-cli
-    hermes-agent
-    hermes-agent.hermesDesktop
     camofox
     # upscayl-ncnn
   ];

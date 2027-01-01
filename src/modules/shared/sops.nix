@@ -28,6 +28,11 @@
         sopsFile = ../../../secrets/id_desktop;
         format = "binary";
       };
+      hermes_env = {
+        mode = "0400";
+        sopsFile = ../../../secrets/hermes.env;
+        format = "dotenv";
+      };
     };
   };
 }

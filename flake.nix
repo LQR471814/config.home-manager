@@ -178,7 +178,6 @@
           };
           modules = [
             sops-nix.homeManagerModules.sops
-            hermes-agent.homeManagerModules.default
             hs-decide.homeManagerModules.default
           ]
           ++ extraModules
@@ -193,7 +192,10 @@
         lqr471814-laptop = mkHost {
           host = "laptop";
           cudaSupport = false;
-          extraModules = [ wayland-pipewire-idle-inhibit.homeModules.default ];
+          extraModules = [
+            wayland-pipewire-idle-inhibit.homeModules.default
+            hermes-agent.homeManagerModules.default
+          ];
         };
         lqr471814-desktop = mkHost {
           host = "desktop";

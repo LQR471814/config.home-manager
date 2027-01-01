@@ -1,0 +1,130 @@
+%YAML 1.1
+---
+onboarding:
+  run: false
+  step: model
+  seen:
+    profile_build_offered: true
+_config_version: 61
+providers:
+  strata:
+    api: http://192.168.1.157:47832/v1
+    transport: chat_completions
+    default_model: qwen4-35b-a3b-gsq-rco-iq3_xxs
+    key_env: STRATA_API_KEY
+model:
+  default: gpt-6.2-sol
+  provider: openai-codex
+  base_url: https://chatgpt.com/backend-api/codex
+  api_mode: codex_responses
+gateway:
+  service_install_choice: decline
+  multiplex_profiles: true
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
+    offer_version: 2
+mcp_servers:
+  sogo-caldav:
+    command: /home/lqr471814/.nix-profile/bin/npx
+    args:
+    - --yes
+    - '@ni-c/caldav-mcp@0.2.2'
+    env:
+      CALDAV_URL: '${HERMES_LOCAL_MCP_CALDAV_URL}'
+      CALDAV_USERNAME: '${HERMES_LOCAL_MCP_CALDAV_USERNAME}'
+      CALDAV_PASSWORD: ${SOGO_CALDAV_PASSWORD}
+      CALDAV_ALLOW_TOOLS:
+        list_calendars,list_events,get_event,search_events,get_free_busy,create_event,update_event
+      CALDAV_READ_ONLY: 'false'
+      CALDAV_INSECURE_TLS: 'false'
+      SOGO_CALDAV_PASSWORD: ${SOGO_CALDAV_PASSWORD}
+    enabled: true
+  mcp-nixos:
+    command: /home/lqr471814/.nix-profile/bin/uvx
+    args:
+    - mcp-nixos==3.2.2
+plugins:
+  enabled:
+  - camofox
+  - disk-cleanup
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - security-guidance
+  - weixin
+  disabled:
+  - hermes-browser-extension/companion-plugin
+platform_toolsets:
+  cli:
+  - browser
+  - camofox
+  - clarify
+  - code_execution
+  - computer_use
+  - connections
+  - cronjob
+  - delegation
+  - file
+  - image_gen
+  - memory
+  - session_search
+  - skills
+  - terminal
+  - todo
+  - tts
+  - vision
+  - web
+known_plugin_toolsets:
+  cli:
+  - a2a
+  - camofox
+known_builtin_toolsets:
+  cli:
+  - browser
+  - clarify
+  - code_execution
+  - computer_use
+  - connections
+  - context_engine
+  - cronjob
+  - delegation
+  - discord
+  - discord_admin
+  - file
+  - image_gen
+  - kanban
+  - memory
+  - session_search
+  - skills
+  - stt
+  - terminal
+  - todo
+  - tts
+  - video
+  - video_gen
+  - vision
+  - web
+  - x_search
+_default_plugins_installed:
+- google
+- hermes-mobile-app-connector
+- qqbot
+- weixin
+memory:
+  provider: hindsight
+tools:
+  connectors:
+    enabled: true
+    disabled_connectors:
+    - googlecalendar
+fallback_providers:
+- provider: kiro
+  model: claude-sonnet-4.5
+browser:
+  executable_path: /home/lqr471814/.nix-profile/bin/chromium
+  user_data_dir: /home/lqr471814/.hermes/chromium-profile
+  headed: true
+terminal:
+  cwd: /home/lqr471814
