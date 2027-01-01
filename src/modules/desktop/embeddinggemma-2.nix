@@ -15,7 +15,7 @@
       WorkingDirectory = "%h/ai/embeddinggemma-2";
       ExecStart = "${pkgs.bash}/bin/bash %h/ai/embeddinggemma-2/run.sh";
       Environment = [
-        "EMBED_HOST=127.0.0.1"
+        "EMBED_HOST=0.0.0.0"
         "EMBED_PORT=8189"
       ];
       Restart = "on-failure";
